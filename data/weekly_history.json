@@ -1,0 +1,23 @@
+[
+  {
+    "week_id": "2026-W49",
+    "as_of_date": "2026/12/04",
+    "total_funds": 601,
+    "counts": {
+      "rebound": 37,
+      "uptrend": 42,
+      "downtrend": 154,
+      "pullback": 284,
+      "mixed": 78,
+      "incomplete": 6
+    },
+    "deltas": {
+      "rebound": 0,
+      "uptrend": 0,
+      "downtrend": 0,
+      "pullback": 0,
+      "mixed": 0,
+      "incomplete": 0
+    }
+  }
+]

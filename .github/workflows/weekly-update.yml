@@ -1,0 +1,101 @@
+name: Weekly Update & Deploy GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  schedule:
+    # Every Monday at 01:00 UTC (09:00 Asia/Taipei, after Friday global NAVs settle)
+    - cron: "0 1 * * 1"
+  workflow_dispatch:
+    inputs:
+      skip_fetch:
+        description: "僅重新部署現有網頁（跳過重新抓取官網資料）"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: fubon-fund-pages-deploy
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.event_name != 'push' && !(github.event_name == 'workflow_dispatch' && inputs.skip_fetch == true)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Playwright & Chromium
+        run: |
+          python3 -m pip install --upgrade pip playwright
+          playwright install chromium --with-deps
+
+      - name: Fetch latest Fubon Life Excel export
+        run: python3 scripts/fetch_fubon.py
+
+      - name: Run weekly classification & snapshot diff
+        run: python3 scripts/analyze_funds.py
+
+      - name: Rebuild interactive dashboard & README
+        run: |
+          python3 scripts/build_dashboard.py
+          python3 scripts/update_readme.py
+
+      - name: Commit & push weekly update
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ index.html README.md
+          if git diff --cached --quiet; then
+            echo "No changes detected for this week."
+            exit 0
+          fi
+          WEEK_ID=$(python3 -c "import json; h=json.load(open('data/weekly_history.json')); print(h[-1]['week_id'])")
+          AS_OF=$(python3 -c "import json; h=json.load(open('data/weekly_history.json')); print(h[-1]['as_of_date'])")
+          git commit -m "chore(weekly): update fund status for ${WEEK_ID} (${AS_OF})"
+          git push origin main
+
+  deploy:
+    needs: [update]
+    if: always() && (needs.update.result == 'success' || needs.update.result == 'skipped')
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout latest main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Prepare Pages artifact
+        run: |
+          mkdir -p _site/data
+          cp index.html _site/index.html
+          cp data/fubon_funds_classified.csv _site/data/
+          cp data/weekly_history.json _site/data/
+          cp data/weekly_transitions.json _site/data/
+          touch _site/.nojekyll
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

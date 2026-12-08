@@ -1,0 +1,26 @@
+{
+  "week_id": "2026-W49",
+  "as_of_date": "2026/12/04",
+  "prev_week_id": null,
+  "prev_as_of_date": null,
+  "is_baseline": true,
+  "total_changed": 0,
+  "counts": {
+    "bottom_rebound": 0,
+    "confirmed_uptrend": 0,
+    "new_rebound": 0,
+    "new_uptrend": 0,
+    "new_downtrend": 0,
+    "uptrend_broken": 0,
+    "other_change": 0
+  },
+  "groups": {
+    "bottom_rebound": [],
+    "confirmed_uptrend": [],
+    "new_rebound": [],
+    "new_uptrend": [],
+    "new_downtrend": [],
+    "uptrend_broken": [],
+    "other_change": []
+  }
+}
