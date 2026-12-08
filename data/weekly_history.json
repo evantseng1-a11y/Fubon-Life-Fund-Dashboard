@@ -19,5 +19,26 @@
       "mixed": 0,
       "incomplete": 0
     }
+  },
+  {
+    "week_id": "2026-W50",
+    "as_of_date": "2026/12/08",
+    "total_funds": 601,
+    "counts": {
+      "rebound": 20,
+      "uptrend": 50,
+      "downtrend": 174,
+      "pullback": 251,
+      "mixed": 100,
+      "incomplete": 6
+    },
+    "deltas": {
+      "rebound": -17,
+      "uptrend": 8,
+      "downtrend": 20,
+      "pullback": -33,
+      "mixed": 22,
+      "incomplete": 0
+    }
   }
 ]
